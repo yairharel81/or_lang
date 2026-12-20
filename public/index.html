@@ -3248,7 +3248,7 @@ async function initFirebase(){
     fbAuth.getRedirectResult().catch(e=>{ AUTH.err='ההתחברות לא הצליחה, נסי שוב'; });
     fbAuth.onAuthStateChanged(async u=>{
       AUTH.user=u;
-      if(u){ try{ const d=await fbDb.collection('users').doc(u.uid).get(); const cloud=d.exists?JSON.parse(d.data().state||'{}'):null;
+      if(u){ try{ const d=await fbDb.collection('lingiUsers').doc(u.uid).get(); const cloud=d.exists?JSON.parse(d.data().state||'{}'):null;
           const local=S.uid===u.uid||!S.uid?S:Object.assign({},DEF); // progress from before sign-in moves to the account
           S=cloud?mergeState(local,cloud):Object.assign({},DEF,local); S.uid=u.uid; setLang(S.lang||'ko'); save(); }catch(e){ AUTH.err='לא הצלחנו לטעון את ההתקדמות מהענן'; } }
       AUTH.ready=true; render();
@@ -3256,7 +3256,7 @@ async function initFirebase(){
   }catch(e){ AUTH.ready=true; AUTH.err='אין חיבור לאינטרנט כרגע'; render(); }
 }
 function cloudSave(){ if(!fbDb||!AUTH.user) return; clearTimeout(cloudTimer); cloudTimer=setTimeout(()=>{
-  fbDb.collection('users').doc(AUTH.user.uid).set({state:JSON.stringify(S), name:AUTH.user.displayName||'', updated:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}); },1500); }
+  fbDb.collection('lingiUsers').doc(AUTH.user.uid).set({state:JSON.stringify(S), name:AUTH.user.displayName||'', updated:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}); },1500); }
 async function googleSignIn(){
   if(!fbAuth){ toast('ההתחברות תעבוד כשהאפליקציה תעלה לאתר'); return; }
   AUTH.busy=true; AUTH.err=''; render(); const p=new firebase.auth.GoogleAuthProvider();

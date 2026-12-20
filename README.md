@@ -10,7 +10,7 @@ public/            the app (static, no build step)
   icons/           home-screen icons
 functions/         Cloud Function `chat` (Node 22) -> Claude API
 firebase.json      Hosting (site lingi-staging) + rewrites + Functions + Firestore rules
-firestore.rules    users/{uid} readable/writable only by that user
+firestore.rules    lingiUsers/{uid} readable/writable only by that user
 ```
 
 ## How it works
