@@ -1,0 +1,35 @@
+# Deploys Lingi to staging (https://lingi-staging.web.app) on every push to main.
+# Needs repo secret FIREBASE_SERVICE_ACCOUNT (JSON key of a deploy service account in keepiteven-staging).
+# Set repo variable DEPLOY_FUNCTIONS=true once the ANTHROPIC_API_KEY secret exists, to deploy the chat function too.
+name: Deploy to staging
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Function tests
+        working-directory: functions
+        run: npm ci && npm test
+      - name: Write credentials
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
+      - name: Deploy hosting + Firestore rules
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx -y firebase-tools@latest deploy --project staging --only hosting,firestore:rules --non-interactive
+      - name: Deploy chat function
+        if: vars.DEPLOY_FUNCTIONS == 'true'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx -y firebase-tools@latest deploy --project staging --only functions:lingi --non-interactive --force
+      - name: Live URL
+        run: echo "Deployed to https://lingi-staging.web.app" >> "$GITHUB_STEP_SUMMARY"

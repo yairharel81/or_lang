@@ -7,10 +7,14 @@ Lingi is a Korean/English learning PWA for Hebrew speakers (see README.md). The 
 When Or asks for a feature or a fix, and you have finished it:
 1. Check it works: open `public/index.html` (for example `npx serve public`) and try the change. If you changed `functions/`, run `cd functions && npm test`.
 2. Commit straight away to `main` with a short message that says what changed, then `git push origin main`. Don't wait to be asked.
-3. Deploy straight away: `scripts/deploy.sh` (Hosting + Firestore rules). If `functions/` changed, run `scripts/deploy.sh --functions` instead.
+3. Deploy straight away. A push to `main` deploys by itself through `.github/workflows/deploy.yml` (Hosting + Firestore rules, plus the chat function when the repo variable `DEPLOY_FUNCTIONS` is `true`), so a cloud session with no Firebase login only needs to push. Check that the Actions run is green: `gh api repos/yairharel81/or_lang/actions/runs?per_page=1`. On a machine where Firebase is logged in, you can also run `scripts/deploy.sh` (or `scripts/deploy.sh --functions`).
 4. Tell Or it's live at https://lingi-staging.web.app, and that she may need to close and reopen the app (or refresh) to see it, because the service worker caches the old version.
 
 If a step fails, tell her what failed in plain words. Don't leave work uncommitted.
+
+## Source of truth
+
+`public/index.html` in this repo is the app. If you show Or a change in a Claude artifact preview, the same change must land here too. Keep the parts that only matter off-Claude: the PWA tags, `bootFirebase()`, `askServer()`, the `lingiUsers` collection and the service worker registration.
 
 ## Facts
 
